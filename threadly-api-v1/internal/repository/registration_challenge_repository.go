@@ -2,8 +2,10 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"threadly-api-v1/internal/domain"
@@ -39,6 +41,10 @@ func (r *RegistrationChallengeRepository) Upsert(
 			},
 		},
 	)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.RegistrationChallenge{}, domain.ErrRegistrationResendCooldown
+	}
 	if err != nil {
 		return domain.RegistrationChallenge{}, mapError(err)
 	}
@@ -99,7 +105,7 @@ func (r *RegistrationChallengeRepository) GetByTokenHash(
 		},
 	)
 	if err != nil {
-		return domain.RegistrationChallenge{}, domain.ErrRegistrationResendCooldown
+		return domain.RegistrationChallenge{}, mapError(err)
 	}
 
 	return toDomainRegistrationChallenge(row), nil

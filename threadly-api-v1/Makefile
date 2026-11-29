@@ -114,5 +114,5 @@ fmt:
 	$(FORMATTER) -w $(GO_SOURCES)
 
 fmt-check:
-	@unformatted="$$($(FORMATTER) -l $(GO_SOURCES))"; \
+	@unformatted="$$($(FORMATTER) -l $(GO_SOURCES))" || exit 1; \
 	if [ -n "$$unformatted" ]; then echo "Run make fmt. Unformatted files:"; echo "$$unformatted"; exit 1; fi
