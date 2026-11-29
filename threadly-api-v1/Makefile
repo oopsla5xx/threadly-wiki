@@ -12,7 +12,7 @@ export GOOSE_DRIVER GOOSE_DBSTRING GOOSE_MIGRATION_DIR
 .PHONY: help db-up db-down db-status db-logs db-shell \
         redis-up redis-down redis-logs redis-shell \
         migrate-create migrate-up migrate-down migrate-down-to migrate-status \
-        sqlc-generate sqlc-vet
+        sqlc-generate sqlc-vet wire wire-check fmt fmt-check
 
 help:
 	@echo "Database:"
@@ -38,6 +38,14 @@ help:
 	@echo "SQLC:"
 	@echo "  make sqlc-generate"
 	@echo "  make sqlc-vet"
+	@echo ""
+	@echo "Wire:"
+	@echo "  make wire            Generate internal/app/wire_gen.go"
+	@echo "  make wire-check      Report Wire errors without generating"
+	@echo ""
+	@echo "Format:"
+	@echo "  make fmt             Format and group imports (gofmt + goimports)"
+	@echo "  make fmt-check       Fail if any file is not formatted"
 
 # Database
 db-up:
@@ -90,3 +98,21 @@ sqlc-generate:
 
 sqlc-vet:
 	sqlc vet
+
+# Wire (pinned via the tool directive in go.mod)
+wire:
+	go tool wire gen ./internal/app
+
+wire-check:
+	go tool wire check ./internal/app
+
+# Format (generated code is excluded: sqlc and wire own those files)
+GO_SOURCES = $(shell find . -name '*.go' -not -path './internal/infrastructure/database/sqlc/*' -not -name 'wire_gen.go')
+FORMATTER = go tool goimports -local threadly-api-v1
+
+fmt:
+	$(FORMATTER) -w $(GO_SOURCES)
+
+fmt-check:
+	@unformatted="$$($(FORMATTER) -l $(GO_SOURCES))"; \
+	if [ -n "$$unformatted" ]; then echo "Run make fmt. Unformatted files:"; echo "$$unformatted"; exit 1; fi

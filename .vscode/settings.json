@@ -2,7 +2,10 @@
   "cSpell.words": [
     "DBSTRING",
     "DBTX",
+    "execrows",
     "godotenv",
+    "gofmt",
+    "goimports",
     "gonic",
     "gopkg",
     "healthcheck",
@@ -12,11 +15,15 @@
     "mapstructure",
     "natefinch",
     "pgconn",
+    "pgtype",
     "pgxpool",
     "psql",
     "sqlc",
     "sqlcdb",
     "sslmode",
-    "threadly"
+    "threadly",
+    "Timestamptz",
+    "uidx",
+    "wireinject"
   ]
 }
