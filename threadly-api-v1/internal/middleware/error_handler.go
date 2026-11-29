@@ -3,9 +3,9 @@ package middleware
 import (
 	"errors"
 
-	"threadly-api-v1/pkg/response"
-
 	"github.com/gin-gonic/gin"
+
+	"threadly-api-v1/pkg/response"
 )
 
 // ErrorHandler renders the last error a handler attached via c.Error.

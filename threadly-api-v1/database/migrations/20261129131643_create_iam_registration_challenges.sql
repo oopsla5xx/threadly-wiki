@@ -18,8 +18,12 @@ CREATE TABLE iam_registration_challenges (
         CHECK (attempts >= 0 AND attempts <= 5)
 );
 
-CREATE UNIQUE INDEX iam_registration_challenges_email_open_uidx
+CREATE UNIQUE INDEX iam_registration_challenges_email_uidx
     ON iam_registration_challenges (email)
+    WHERE deleted_at IS NULL;
+
+CREATE UNIQUE INDEX iam_registration_challenges_registration_token_hash_uidx
+    ON iam_registration_challenges (registration_token_hash)
     WHERE deleted_at IS NULL;
 
 -- +goose Down

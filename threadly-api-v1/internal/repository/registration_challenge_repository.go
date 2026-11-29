@@ -99,7 +99,7 @@ func (r *RegistrationChallengeRepository) GetByTokenHash(
 		},
 	)
 	if err != nil {
-		return domain.RegistrationChallenge{}, mapError(err)
+		return domain.RegistrationChallenge{}, domain.ErrRegistrationResendCooldown
 	}
 
 	return toDomainRegistrationChallenge(row), nil

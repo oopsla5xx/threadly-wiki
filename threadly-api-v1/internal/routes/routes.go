@@ -5,15 +5,15 @@ import (
 	"net/http"
 	"time"
 
-	"threadly-api-v1/internal/config"
-	"threadly-api-v1/internal/handler"
-	"threadly-api-v1/internal/infrastructure/logger"
-	"threadly-api-v1/internal/middleware"
-
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/google/wire"
 	"go.uber.org/zap"
+
+	"threadly-api-v1/internal/config"
+	"threadly-api-v1/internal/handler"
+	"threadly-api-v1/internal/infrastructure/logger"
+	"threadly-api-v1/internal/middleware"
 )
 
 var ProviderSet = wire.NewSet(

@@ -104,6 +104,8 @@ DO UPDATE SET
     registration_token_hash = NULL,
     expires_at = EXCLUDED.expires_at,
     updated_at = NOW()
+WHERE iam_registration_challenges.last_sent_at
+      <= NOW() - INTERVAL '60 seconds'
 RETURNING id, email, otp_hash, attempts, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
 `
 

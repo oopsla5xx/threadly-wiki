@@ -22,6 +22,8 @@ DO UPDATE SET
     registration_token_hash = NULL,
     expires_at = EXCLUDED.expires_at,
     updated_at = NOW()
+WHERE iam_registration_challenges.last_sent_at
+      <= NOW() - INTERVAL '60 seconds'
 RETURNING *;
 
 -- name: GetIAMRegistrationChallengeByEmail :one
