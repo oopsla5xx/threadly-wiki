@@ -25,6 +25,9 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="+not-found" />
+            <Stack.Protected guard={__DEV__}>
+              <Stack.Screen name="storybook" options={{ headerShown: false }} />
+            </Stack.Protected>
           </Stack>
           <PortalHost />
         </ThemeProvider>
