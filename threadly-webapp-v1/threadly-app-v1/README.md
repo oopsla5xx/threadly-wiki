@@ -14,6 +14,14 @@ The iOS and Android commands build and run native development apps locally.
 Native modules not included in Expo Go require a development build; see
 the [Expo development build guide](https://docs.expo.dev/develop/development-builds/introduction/).
 
+## Storybook
+
+Run `yarn storybook` to open the on-device component catalog, or use
+`yarn storybook:ios` and `yarn storybook:android` to start it on a simulator.
+These commands open the `/storybook` route. Use `yarn start` to run the normal
+Expo Router app. Add component stories under `src/` with a `.stories.tsx` or
+`.stories.ts` filename.
+
 ## Structure
 
 - `src/app`: Expo Router routes and the root providers.
