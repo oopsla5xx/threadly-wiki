@@ -22,6 +22,10 @@ These commands open the `/storybook` route. Use `yarn start` to run the normal
 Expo Router app. Add component stories under `src/` with a `.stories.tsx` or
 `.stories.ts` filename.
 
+Storybook controls require the native datetime picker and slider modules.
+Rebuild any existing development client with `yarn ios` or `yarn android`
+before using the controls; restarting Metro alone is not enough.
+
 ## Structure
 
 - `src/app`: Expo Router routes and the root providers.

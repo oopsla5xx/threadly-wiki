@@ -86,9 +86,9 @@
   },
   "scripts": {
     "start": "expo start",
-    "storybook": "STORYBOOK_ENABLED=true EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start",
-    "storybook:ios": "STORYBOOK_ENABLED=true EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start --ios",
-    "storybook:android": "STORYBOOK_ENABLED=true EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start --android",
+    "storybook": "EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start",
+    "storybook:ios": "EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start --ios",
+    "storybook:android": "EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start --android",
     "prepare": "cd ../.. && husky threadly-webapp-v1/threadly-app-v1/.husky",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
