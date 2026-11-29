@@ -2,18 +2,27 @@ package routes
 
 import (
 	"fmt"
-	"threadly-api-v1/internal/config"
-	"threadly-api-v1/internal/handler"
-	"threadly-api-v1/internal/infrastructure/logger"
-	"threadly-api-v1/internal/middleware"
+	"net/http"
 	"time"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/google/wire"
 	"go.uber.org/zap"
+
+	"threadly-api-v1/internal/config"
+	"threadly-api-v1/internal/handler"
+	"threadly-api-v1/internal/infrastructure/logger"
+	"threadly-api-v1/internal/middleware"
 )
 
-// Handlers holds the HTTP handlers the router mounts; they are built in the composition root.
+var ProviderSet = wire.NewSet(
+	NewRouter,
+	wire.Struct(new(Handlers), "*"),
+	wire.Bind(new(http.Handler), new(*gin.Engine)),
+)
+
+// Handlers holds the HTTP handlers the router mounts; Wire fills every field.
 type Handlers struct {
 	Health *handler.HealthHandler
 	User   *handler.UserHandler

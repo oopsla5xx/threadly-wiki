@@ -8,7 +8,20 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type IamUser struct {
+type IAMRegistrationChallenge struct {
+	ID                    int64              `json:"id"`
+	Email                 string             `json:"email"`
+	OTPHash               string             `json:"otp_hash"`
+	Attempts              int16              `json:"attempts"`
+	LastSentAt            pgtype.Timestamptz `json:"last_sent_at"`
+	RegistrationTokenHash pgtype.Text        `json:"registration_token_hash"`
+	ExpiresAt             pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt             pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt             pgtype.Timestamptz `json:"updated_at"`
+	DeletedAt             pgtype.Timestamptz `json:"deleted_at"`
+}
+
+type IAMUser struct {
 	ID           int64              `json:"id"`
 	Email        string             `json:"email"`
 	Username     string             `json:"username"`

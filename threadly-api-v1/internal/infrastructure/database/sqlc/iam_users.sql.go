@@ -13,12 +13,36 @@ const getIAMUserByEmail = `-- name: GetIAMUserByEmail :one
 SELECT id, email, username, password_hash, is_private, status, created_at, updated_at, deleted_at
 FROM iam_users
 WHERE LOWER(email) = LOWER($1)
-    AND deleted_at IS NULL
+  AND deleted_at IS NULL
 `
 
-func (q *Queries) GetIAMUserByEmail(ctx context.Context, lower string) (IamUser, error) {
-	row := q.db.QueryRow(ctx, getIAMUserByEmail, lower)
-	var i IamUser
+func (q *Queries) GetIAMUserByEmail(ctx context.Context, email string) (IAMUser, error) {
+	row := q.db.QueryRow(ctx, getIAMUserByEmail, email)
+	var i IAMUser
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Username,
+		&i.PasswordHash,
+		&i.IsPrivate,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
+const getIAMUserByID = `-- name: GetIAMUserByID :one
+SELECT id, email, username, password_hash, is_private, status, created_at, updated_at, deleted_at
+FROM iam_users
+WHERE id = $1
+  AND deleted_at IS NULL
+`
+
+func (q *Queries) GetIAMUserByID(ctx context.Context, id int64) (IAMUser, error) {
+	row := q.db.QueryRow(ctx, getIAMUserByID, id)
+	var i IAMUser
 	err := row.Scan(
 		&i.ID,
 		&i.Email,
@@ -63,9 +87,9 @@ type UpdateIAMUserStatusParams struct {
 	Status string `json:"status"`
 }
 
-func (q *Queries) UpdateIAMUserStatus(ctx context.Context, arg UpdateIAMUserStatusParams) (IamUser, error) {
+func (q *Queries) UpdateIAMUserStatus(ctx context.Context, arg UpdateIAMUserStatusParams) (IAMUser, error) {
 	row := q.db.QueryRow(ctx, updateIAMUserStatus, arg.ID, arg.Status)
-	var i IamUser
+	var i IAMUser
 	err := row.Scan(
 		&i.ID,
 		&i.Email,

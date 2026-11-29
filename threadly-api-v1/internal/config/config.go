@@ -48,7 +48,7 @@ type CORSConfig struct {
 }
 
 type LogConfig struct {
-	Level string 					`mapstructure:"level"`
+	Level   string        `mapstructure:"level"`
 	Format  string        `mapstructure:"format"`
 	Outputs []string      `mapstructure:"outputs"`
 	File    LogFileConfig `mapstructure:"file"`

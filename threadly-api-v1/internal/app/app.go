@@ -8,19 +8,12 @@ import (
 	"go.uber.org/zap"
 
 	"threadly-api-v1/internal/config"
-	"threadly-api-v1/internal/handler"
-	"threadly-api-v1/internal/infrastructure/cache"
-	"threadly-api-v1/internal/infrastructure/database"
-	sqlcdb "threadly-api-v1/internal/infrastructure/database/sqlc"
 	"threadly-api-v1/internal/infrastructure/logger"
-	"threadly-api-v1/internal/repository"
-	"threadly-api-v1/internal/routes"
 	"threadly-api-v1/internal/server"
-	"threadly-api-v1/internal/service"
 )
 
-// Run is the composition root: it builds every dependency, wires them
-// together and serves HTTP until ctx is cancelled.
+// Run loads config and the logger, builds the dependency graph via Wire
+// (see wire.go) and serves HTTP until ctx is cancelled.
 func Run(ctx context.Context) error {
 	applicationConfig, err := config.Load()
 	if err != nil {
@@ -42,39 +35,22 @@ func Run(ctx context.Context) error {
 }
 
 func serve(ctx context.Context, applicationConfig *config.Config, appLogger *zap.Logger) error {
-	pool, err := database.NewPool(ctx, applicationConfig.Databases.Primary)
-	if err != nil {
-		return fmt.Errorf("connect primary database: %w", err)
-	}
-	defer pool.Close()
-
-	redisClient, err := cache.NewRedisClient(ctx, applicationConfig.Redis)
-	if err != nil {
-		return fmt.Errorf("connect redis: %w", err)
-	}
-	defer redisClient.Close()
-
 	if applicationConfig.App.Environment == config.EnvironmentProduction {
 		gin.SetMode(gin.ReleaseMode)
 	} else {
 		gin.SetMode(gin.DebugMode)
 	}
 
-	queries := sqlcdb.New(pool)
-	userService := service.NewUserService(repository.NewUserRepository(queries))
-
-	router, err := routes.NewRouter(applicationConfig.HTTP, appLogger, routes.Handlers{
-		Health: handler.NewHealthHandler(pool, redisClient, appLogger),
-		User:   handler.NewUserHandler(userService),
-	})
+	httpServer, cleanup, err := initServer(ctx, applicationConfig, appLogger)
 	if err != nil {
-		return fmt.Errorf("build router: %w", err)
+		return fmt.Errorf("init server: %w", err)
 	}
+	defer cleanup()
 
 	appLogger.Info("starting server",
 		zap.String("app", applicationConfig.App.Name),
 		zap.String("environment", applicationConfig.App.Environment),
 	)
 
-	return server.Run(ctx, server.New(applicationConfig.HTTP, router), appLogger, applicationConfig.HTTP.ShutdownTimeout)
+	return server.Run(ctx, httpServer, appLogger, applicationConfig.HTTP.ShutdownTimeout)
 }

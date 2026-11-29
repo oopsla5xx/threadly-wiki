@@ -9,10 +9,13 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/google/wire"
 	"go.uber.org/zap"
 
 	"threadly-api-v1/internal/config"
 )
+
+var ProviderSet = wire.NewSet(New)
 
 func New(httpConfig config.HTTPConfig, handler http.Handler) *http.Server {
 	return &http.Server{

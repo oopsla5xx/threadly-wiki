@@ -45,3 +45,12 @@ func ServiceUnavailable() *AppError {
 		messages[ErrCodeServiceUnavailable],
 	)
 }
+
+// InvalidRequest creates a standardized HTTP 400 application error.
+func InvalidRequest() *AppError {
+	return NewAppError(
+		http.StatusBadRequest,
+		ErrCodeInvalidRequest,
+		messages[ErrCodeInvalidRequest],
+	)
+}
