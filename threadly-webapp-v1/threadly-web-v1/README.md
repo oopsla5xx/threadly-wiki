@@ -25,6 +25,11 @@ Tailwind CSS and shadcn/ui are configured in `src/app/globals.css` and
 `pnpm exec shadcn add <component>`. Zod is installed for schema validation.
 Framer Motion and Lucide React are available for animations and icons.
 
+Run `pnpm storybook` to browse UI components at
+[http://localhost:6006](http://localhost:6006), or `pnpm build-storybook` to
+build the static Storybook site. Component stories live alongside their
+components.
+
 The root layout self-hosts Inter with `next/font`. The robots policy in
 `src/app/robots.txt` points to `https://precedent.dev/sitemap.xml`; replace it
 with the application's sitemap URL before deployment.
