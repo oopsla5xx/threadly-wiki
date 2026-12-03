@@ -2,6 +2,10 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+type ButtonDesignSize = "small" | "medium" | "large"
+type ButtonDesignType = "normal" | "accent" | "warning"
+type ButtonMode = "light" | "dark"
+
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -43,15 +47,48 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  designSize,
+  designType,
+  mode,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    designSize?: ButtonDesignSize
+    designType?: ButtonDesignType
+    mode?: ButtonMode
+  }) {
+  const designClasses =
+    designSize || designType || mode
+      ? cn(
+          "rounded-lg border px-4 text-[15px] font-medium leading-5",
+          designSize === "small" && "h-8",
+          designSize === "medium" && "h-[34px]",
+          designSize === "large" && "h-[50px]",
+          designType === "accent" &&
+            "border-primary bg-primary text-primary-foreground",
+          designType === "warning" &&
+            "border-foreground bg-muted text-destructive",
+          designType === "normal" &&
+            "border-border bg-transparent text-foreground",
+          !designType && "border-border",
+          !designSize && "h-8",
+        )
+      : undefined
+
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-mode={mode}
+      data-design-size={designSize}
+      data-design-type={designType}
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        designClasses,
+      )}
       {...props}
     />
   )
 }
 
 export { Button, buttonVariants }
+export type { ButtonDesignSize, ButtonDesignType, ButtonMode }
