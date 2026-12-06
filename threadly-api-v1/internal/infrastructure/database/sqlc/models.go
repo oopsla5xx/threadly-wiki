@@ -5,14 +5,34 @@
 package sqlcdb
 
 import (
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type IAMEmailOutbox struct {
+	ID            uuid.UUID          `json:"id"`
+	Topic         string             `json:"topic"`
+	Payload       []byte             `json:"payload"`
+	Status        string             `json:"status"`
+	Attempts      int16              `json:"attempts"`
+	MaxAttempts   int16              `json:"max_attempts"`
+	NextRetryAt   pgtype.Timestamptz `json:"next_retry_at"`
+	LockedUntil   pgtype.Timestamptz `json:"locked_until"`
+	ProviderMsgID pgtype.Text        `json:"provider_msg_id"`
+	LastError     pgtype.Text        `json:"last_error"`
+	SentAt        pgtype.Timestamptz `json:"sent_at"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+	DeletedAt     pgtype.Timestamptz `json:"deleted_at"`
+}
+
 type IAMRegistrationChallenge struct {
-	ID                    int64              `json:"id"`
+	ID                    uuid.UUID          `json:"id"`
+	CurrentOutboxID       uuid.NullUUID      `json:"current_outbox_id"`
 	Email                 string             `json:"email"`
 	OTPHash               string             `json:"otp_hash"`
 	Attempts              int16              `json:"attempts"`
+	DeliveryStatus        string             `json:"delivery_status"`
 	LastSentAt            pgtype.Timestamptz `json:"last_sent_at"`
 	RegistrationTokenHash pgtype.Text        `json:"registration_token_hash"`
 	ExpiresAt             pgtype.Timestamptz `json:"expires_at"`
@@ -22,7 +42,7 @@ type IAMRegistrationChallenge struct {
 }
 
 type IAMUser struct {
-	ID           int64              `json:"id"`
+	ID           uuid.UUID          `json:"id"`
 	Email        string             `json:"email"`
 	Username     string             `json:"username"`
 	PasswordHash string             `json:"password_hash"`

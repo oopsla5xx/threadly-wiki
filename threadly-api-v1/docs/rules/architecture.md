@@ -19,11 +19,13 @@ Lỗi đi ngược lại: handler gọi `_ = context.Error(appErr)` rồi `retur
 
 | Layer        | Thư mục                | Được import                         | Không được làm                         |
 | ------------ | ---------------------- | ----------------------------------- | -------------------------------------- |
-| domain       | `internal/domain`      | stdlib                              | import pgx, sqlc, gin                  |
+| domain       | `internal/domain`      | stdlib, `github.com/google/uuid`   | import pgx, sqlc, gin                  |
 | repository   | `internal/repository`  | `domain`, `sqlcdb`, pgx             | chứa business logic                    |
-| service      | `internal/service`     | `domain`                            | import `repository`, gin, `pkg/response` |
+| service      | `internal/service`     | `domain`, `config`, `pkg/utils`     | import `repository`, gin, pgx, `pkg/response` |
 | handler      | `internal/handler`     | `domain`, `pkg/response`, gin       | import `repository`, gọi DB trực tiếp  |
 | routes       | `internal/routes`      | `handler`, `middleware`             | chứa logic                             |
+
+Transaction mở trong repository bằng `pgx.BeginFunc` + `queries.WithTx(tx)`; không truyền `pgx.Tx` lên service/handler. Ví dụ: `RegistrationChallengeRepository.Issue` insert outbox rồi upsert challenge trong cùng một transaction.
 
 ## Interface & Wire
 
@@ -45,9 +47,23 @@ Lỗi đi ngược lại: handler gọi `_ = context.Error(appErr)` rồi `retur
 
 - Repository trả `domain.ErrNotFound` khi không có record; handler `errors.Is` để đổi sang lỗi của feature.
 
+## Đặt tên URL
+
+Theo [Zalando RESTful API Guidelines](https://opensource.zalando.com/restful-api-guidelines/) và [Azure API design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design):
+
+- Resource là danh từ **số nhiều**, **kebab-case**: `/users/:id`, `/registration-challenges`.
+- URL không chứa động từ — hành động thể hiện qua HTTP method. Thao tác kiểu "verify", "resend" thì mô hình hoá thành resource được tạo ra: verify OTP = `POST /registration-tokens`.
+- URL mô tả resource nghiệp vụ, không phản chiếu DB: không đưa prefix bảng (`iam_`) hay ID nội bộ dạng tuần tự lên URL.
+
+| Thao tác                       | Endpoint                             |
+| ------------------------------ | ------------------------------------ |
+| Lấy user theo id               | `GET /api/v1/users/:id`              |
+| Gửi / gửi lại OTP đăng ký      | `POST /api/v1/registration-challenges` |
+| Xác thực OTP → registration token | `POST /api/v1/registration-tokens`   |
+
 ## Ví dụ 1: thêm endpoint vào feature có sẵn
 
-`GET /api/v1/user?email=a@b.com` — lấy user theo email. Chỉ thêm method, không tạo struct mới nên **không cần `make wire`**.
+`GET /api/v1/users?email=a@b.com` — lấy user theo email. Chỉ thêm method, không tạo struct mới nên **không cần `make wire`**.
 
 **1. Query** — `database/queries/iam_users.sql` (đặt tên theo [database.md](database.md)), rồi `make sqlc-generate`:
 
@@ -76,7 +92,7 @@ func (r *UserRepository) GetByEmail(ctx context.Context, email string) (domain.U
 
 ```go
 type UserRepository interface {
-	GetByID(ctx context.Context, id int64) (domain.User, error)
+	GetByID(ctx context.Context, id uuid.UUID) (domain.User, error)
 	GetByEmail(ctx context.Context, email string) (domain.User, error)
 }
 
@@ -89,7 +105,7 @@ func (s *UserService) GetUserByEmail(ctx context.Context, email string) (domain.
 
 ```go
 type UserService interface {
-	GetUserByID(ctx context.Context, id int64) (domain.User, error)
+	GetUserByID(ctx context.Context, id uuid.UUID) (domain.User, error)
 	GetUserByEmail(ctx context.Context, email string) (domain.User, error)
 }
 
@@ -131,12 +147,12 @@ Bind theo nguồn input: `ShouldBindUri` (`uri:"..."`), `ShouldBindQuery` (`form
 **5. Route** — `internal/routes/routes.go`:
 
 ```go
-apiV1.GET("/user", handlers.User.GetUserByEmail)
+apiV1.GET("/users", handlers.User.GetUserByEmail)
 ```
 
 ## Ví dụ 2: thêm feature mới (struct mới → cần Wire)
 
-`GET /api/v1/registration/challenge?email=a@b.com` — xem trạng thái OTP. Ví dụ chỉ để minh hoạ cách nối dependency, không phải thiết kế flow đăng ký.
+`GET /api/v1/registration-challenges?email=a@b.com` — xem trạng thái OTP. Ví dụ chỉ để minh hoạ cách nối dependency, không phải thiết kế flow đăng ký.
 
 **1. Domain + repository** — `domain.RegistrationChallenge` và `repository.RegistrationChallengeRepository` đã có; constructor đã nằm trong `repository/provider.go`.
 
@@ -274,7 +290,7 @@ type Handlers struct {
 	Registration *handler.RegistrationHandler
 }
 
-apiV1.GET("/registration/challenge", handlers.Registration.GetChallenge)
+apiV1.GET("/registration-challenges", handlers.Registration.GetChallenge)
 ```
 
 **5. Wire** — `internal/app/wire.go`: bind 2 interface mới, rồi chạy `make wire`:

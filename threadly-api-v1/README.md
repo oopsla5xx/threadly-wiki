@@ -38,6 +38,7 @@ Xem toàn bộ bằng `make help`.
 | `make db-shell` / `make redis-shell`    | Mở shell vào PostgreSQL / Redis          |
 | `make migrate-up` / `make migrate-down` | Chạy / rollback migration                |
 | `make migrate-status`                   | Xem trạng thái migration                 |
+| `make db-reset`                         | Xoá + tạo lại DB rồi chạy toàn bộ migration |
 | `make sqlc-generate`                    | Generate code từ SQL                     |
 | `make wire`                             | Generate DI (`internal/app/wire_gen.go`) |
 | `make fmt` / `make fmt-check`           | Format + gom import / kiểm tra format    |

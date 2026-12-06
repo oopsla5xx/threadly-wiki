@@ -5,43 +5,59 @@ import (
 	"errors"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"threadly-api-v1/internal/domain"
 	sqlcdb "threadly-api-v1/internal/infrastructure/database/sqlc"
 )
 
 type RegistrationChallengeRepository struct {
+	pool    *pgxpool.Pool
 	queries *sqlcdb.Queries
 }
 
 func NewRegistrationChallengeRepository(
+	pool *pgxpool.Pool,
 	queries *sqlcdb.Queries,
 ) *RegistrationChallengeRepository {
 	return &RegistrationChallengeRepository{
+		pool:    pool,
 		queries: queries,
 	}
 }
 
-func (r *RegistrationChallengeRepository) Upsert(
+func (r *RegistrationChallengeRepository) Issue(
 	ctx context.Context,
 	email string,
 	otpHash string,
-	expiresAt time.Time,
+	emailTopic string,
+	emailPayload []byte,
 ) (domain.RegistrationChallenge, error) {
-	row, err := r.queries.UpsertIAMRegistrationChallenge(
-		ctx,
-		sqlcdb.UpsertIAMRegistrationChallengeParams{
-			Email:   email,
-			OTPHash: otpHash,
-			ExpiresAt: pgtype.Timestamptz{
-				Time:  expiresAt,
-				Valid: true,
-			},
-		},
-	)
+	var row sqlcdb.IAMRegistrationChallenge
+	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		queries := r.queries.WithTx(tx)
 
+		outbox, err := queries.InsertIAMEmailOutbox(ctx, sqlcdb.InsertIAMEmailOutboxParams{
+			Topic:   emailTopic,
+			Payload: emailPayload,
+		})
+		if err != nil {
+			return err
+		}
+
+		row, err = queries.UpsertIAMRegistrationChallenge(
+			ctx,
+			sqlcdb.UpsertIAMRegistrationChallengeParams{
+				CurrentOutboxID: uuid.NullUUID{UUID: outbox.ID, Valid: true},
+				Email:           email,
+				OTPHash:         otpHash,
+			},
+		)
+		return err
+	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.RegistrationChallenge{}, domain.ErrRegistrationResendCooldown
 	}
@@ -66,14 +82,14 @@ func (r *RegistrationChallengeRepository) GetByEmail(
 
 func (r *RegistrationChallengeRepository) IncrementAttempts(
 	ctx context.Context,
-	id int64,
+	id uuid.UUID,
 ) (int64, error) {
 	return r.queries.IncrementIAMRegistrationChallengeAttempts(ctx, id)
 }
 
 func (r *RegistrationChallengeRepository) Verify(
 	ctx context.Context,
-	id int64,
+	id uuid.UUID,
 	registrationTokenHash string,
 	expiresAt time.Time,
 ) (int64, error) {
@@ -122,9 +138,10 @@ func toDomainRegistrationChallenge(row sqlcdb.IAMRegistrationChallenge) domain.R
 		Email:                 row.Email,
 		OTPHash:               row.OTPHash,
 		Attempts:              row.Attempts,
+		DeliveryStatus:        row.DeliveryStatus,
 		RegistrationTokenHash: registrationTokenHash,
-		LastSentAt:            row.LastSentAt.Time,
-		ExpiresAt:             row.ExpiresAt.Time,
+		LastSentAt:            toTimePtr(row.LastSentAt),
+		ExpiresAt:             toTimePtr(row.ExpiresAt),
 		CreatedAt:             row.CreatedAt.Time,
 		UpdatedAt:             row.UpdatedAt.Time,
 	}

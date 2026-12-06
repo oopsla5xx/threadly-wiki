@@ -9,7 +9,7 @@ GOOSE_MIGRATION_DIR := database/migrations
 
 export GOOSE_DRIVER GOOSE_DBSTRING GOOSE_MIGRATION_DIR
 
-.PHONY: help db-up db-down db-status db-logs db-shell \
+.PHONY: help db-up db-down db-status db-logs db-shell db-reset \
         redis-up redis-down redis-logs redis-shell \
         migrate-create migrate-up migrate-down migrate-down-to migrate-status \
         sqlc-generate sqlc-vet wire wire-check fmt fmt-check
@@ -21,6 +21,7 @@ help:
 	@echo "  make db-status       Show container status"
 	@echo "  make db-logs         Show PostgreSQL logs"
 	@echo "  make db-shell         Connect to PostgreSQL"
+	@echo "  make db-reset        Drop + recreate the database, then run migrations"
 	@echo ""
 	@echo "Redis:"
 	@echo "  make redis-up        Start Redis"
@@ -62,6 +63,10 @@ db-logs:
 
 db-shell:
 	docker compose exec postgres psql -U threadly -d threadly
+
+db-reset:
+	docker compose exec postgres sh -c 'dropdb --if-exists --force -U "$$POSTGRES_USER" "$$POSTGRES_DB" && createdb -U "$$POSTGRES_USER" "$$POSTGRES_DB"'
+	$(MAKE) migrate-up
 
 # Redis
 redis-up:

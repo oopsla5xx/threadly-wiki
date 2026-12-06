@@ -7,6 +7,8 @@ package sqlcdb
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 const getIAMUserByEmail = `-- name: GetIAMUserByEmail :one
@@ -40,7 +42,7 @@ WHERE id = $1
   AND deleted_at IS NULL
 `
 
-func (q *Queries) GetIAMUserByID(ctx context.Context, id int64) (IAMUser, error) {
+func (q *Queries) GetIAMUserByID(ctx context.Context, id uuid.UUID) (IAMUser, error) {
 	row := q.db.QueryRow(ctx, getIAMUserByID, id)
 	var i IAMUser
 	err := row.Scan(
@@ -65,7 +67,7 @@ WHERE id = $1
   AND deleted_at IS NULL
 `
 
-func (q *Queries) SoftDeleteIAMUser(ctx context.Context, id int64) (int64, error) {
+func (q *Queries) SoftDeleteIAMUser(ctx context.Context, id uuid.UUID) (int64, error) {
 	result, err := q.db.Exec(ctx, softDeleteIAMUser, id)
 	if err != nil {
 		return 0, err
@@ -83,8 +85,8 @@ RETURNING id, email, username, password_hash, is_private, status, created_at, up
 `
 
 type UpdateIAMUserStatusParams struct {
-	ID     int64  `json:"id"`
-	Status string `json:"status"`
+	ID     uuid.UUID `json:"id"`
+	Status string    `json:"status"`
 }
 
 func (q *Queries) UpdateIAMUserStatus(ctx context.Context, arg UpdateIAMUserStatusParams) (IAMUser, error) {

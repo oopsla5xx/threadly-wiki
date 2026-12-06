@@ -15,6 +15,7 @@ func TestLoadMergesBaseOverlayAndEnv(t *testing.T) {
 	t.Setenv("REDIS_ADDR", "redis.internal:6380")
 	t.Setenv("REDIS_PASSWORD", "secret")
 	t.Setenv("CORS_ALLOW_ORIGINS", "https://a.example.com,https://b.example.com")
+	t.Setenv("OTP_HMAC_SECRET", "0123456789abcdef0123456789abcdef")
 
 	cfg, err := Load()
 	if err != nil {
@@ -53,6 +54,7 @@ func TestLoadDevelopmentLogConfigAndEnvOverrides(t *testing.T) {
 	t.Setenv("APP_ENV", EnvironmentDevelopment)
 	t.Setenv("DATABASE_URL", "postgres://u:p@localhost:5432/db")
 	t.Setenv("CORS_ALLOW_ORIGINS", "http://localhost:3000")
+	t.Setenv("OTP_HMAC_SECRET", "0123456789abcdef0123456789abcdef")
 	t.Setenv("LOG_OUTPUTS", "stdout,file")
 	t.Setenv("LOG_FILE_PATH", "/tmp/threadly/app.log")
 
@@ -105,5 +107,18 @@ func TestValidateRejectsBadLogConfig(t *testing.T) {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error missing %q: %v", want, err)
 		}
+	}
+}
+
+func TestLoadRequiresOTPHMACSecret(t *testing.T) {
+	t.Chdir("../..")
+
+	t.Setenv("APP_ENV", EnvironmentDevelopment)
+	t.Setenv("DATABASE_URL", "postgres://u:p@localhost:5432/db")
+	t.Setenv("CORS_ALLOW_ORIGINS", "http://localhost:3000")
+	t.Setenv("OTP_HMAC_SECRET", "too-short")
+
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "OTP_HMAC_SECRET") {
+		t.Fatalf("expected OTP_HMAC_SECRET error, got %v", err)
 	}
 }

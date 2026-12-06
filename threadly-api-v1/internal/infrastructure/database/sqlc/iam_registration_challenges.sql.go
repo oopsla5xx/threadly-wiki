@@ -8,11 +8,12 @@ package sqlcdb
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const getIAMRegistrationChallengeByEmail = `-- name: GetIAMRegistrationChallengeByEmail :one
-SELECT id, email, otp_hash, attempts, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
+SELECT id, current_outbox_id, email, otp_hash, attempts, delivery_status, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
 FROM iam_registration_challenges
 WHERE email = LOWER($1)
   AND deleted_at IS NULL
@@ -23,9 +24,11 @@ func (q *Queries) GetIAMRegistrationChallengeByEmail(ctx context.Context, email 
 	var i IAMRegistrationChallenge
 	err := row.Scan(
 		&i.ID,
+		&i.CurrentOutboxID,
 		&i.Email,
 		&i.OTPHash,
 		&i.Attempts,
+		&i.DeliveryStatus,
 		&i.LastSentAt,
 		&i.RegistrationTokenHash,
 		&i.ExpiresAt,
@@ -37,7 +40,7 @@ func (q *Queries) GetIAMRegistrationChallengeByEmail(ctx context.Context, email 
 }
 
 const getIAMRegistrationChallengeByTokenHash = `-- name: GetIAMRegistrationChallengeByTokenHash :one
-SELECT id, email, otp_hash, attempts, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
+SELECT id, current_outbox_id, email, otp_hash, attempts, delivery_status, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
 FROM iam_registration_challenges
 WHERE registration_token_hash = $1
   AND expires_at > NOW()
@@ -49,9 +52,11 @@ func (q *Queries) GetIAMRegistrationChallengeByTokenHash(ctx context.Context, re
 	var i IAMRegistrationChallenge
 	err := row.Scan(
 		&i.ID,
+		&i.CurrentOutboxID,
 		&i.Email,
 		&i.OTPHash,
 		&i.Attempts,
+		&i.DeliveryStatus,
 		&i.LastSentAt,
 		&i.RegistrationTokenHash,
 		&i.ExpiresAt,
@@ -73,8 +78,49 @@ WHERE id = $1
   AND deleted_at IS NULL
 `
 
-func (q *Queries) IncrementIAMRegistrationChallengeAttempts(ctx context.Context, id int64) (int64, error) {
+func (q *Queries) IncrementIAMRegistrationChallengeAttempts(ctx context.Context, id uuid.UUID) (int64, error) {
 	result, err := q.db.Exec(ctx, incrementIAMRegistrationChallengeAttempts, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const markIAMRegistrationChallengeFailed = `-- name: MarkIAMRegistrationChallengeFailed :execrows
+UPDATE iam_registration_challenges
+SET delivery_status = 'failed',
+    updated_at = NOW()
+WHERE current_outbox_id = $1
+  AND delivery_status = 'pending'
+  AND deleted_at IS NULL
+`
+
+func (q *Queries) MarkIAMRegistrationChallengeFailed(ctx context.Context, currentOutboxID uuid.NullUUID) (int64, error) {
+	result, err := q.db.Exec(ctx, markIAMRegistrationChallengeFailed, currentOutboxID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const markIAMRegistrationChallengeSent = `-- name: MarkIAMRegistrationChallengeSent :execrows
+UPDATE iam_registration_challenges
+SET delivery_status = 'sent',
+    last_sent_at = NOW(),
+    expires_at = $1,
+    updated_at = NOW()
+WHERE current_outbox_id = $2
+  AND delivery_status = 'pending'
+  AND deleted_at IS NULL
+`
+
+type MarkIAMRegistrationChallengeSentParams struct {
+	ExpiresAt       pgtype.Timestamptz `json:"expires_at"`
+	CurrentOutboxID uuid.NullUUID      `json:"current_outbox_id"`
+}
+
+func (q *Queries) MarkIAMRegistrationChallengeSent(ctx context.Context, arg MarkIAMRegistrationChallengeSentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, markIAMRegistrationChallengeSent, arg.ExpiresAt, arg.CurrentOutboxID)
 	if err != nil {
 		return 0, err
 	}
@@ -83,46 +129,59 @@ func (q *Queries) IncrementIAMRegistrationChallengeAttempts(ctx context.Context,
 
 const upsertIAMRegistrationChallenge = `-- name: UpsertIAMRegistrationChallenge :one
 INSERT INTO iam_registration_challenges (
+    current_outbox_id,
     email,
     otp_hash,
     attempts,
+    delivery_status,
     last_sent_at,
+    registration_token_hash,
     expires_at
 )
 VALUES (
-    LOWER($1),
-    $2,
+    $1,
+    LOWER($2),
+    $3,
     0,
-    NOW(),
-    $3
+    'pending',
+    NULL,
+    NULL,
+    NULL
 )
 ON CONFLICT (email) WHERE deleted_at IS NULL
 DO UPDATE SET
+    current_outbox_id = EXCLUDED.current_outbox_id,
     otp_hash = EXCLUDED.otp_hash,
     attempts = 0,
-    last_sent_at = NOW(),
+    delivery_status = 'pending',
+    last_sent_at = NULL,
     registration_token_hash = NULL,
-    expires_at = EXCLUDED.expires_at,
+    expires_at = NULL,
     updated_at = NOW()
-WHERE iam_registration_challenges.last_sent_at
-      <= NOW() - INTERVAL '60 seconds'
-RETURNING id, email, otp_hash, attempts, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
+WHERE iam_registration_challenges.delivery_status = 'failed'
+   OR (iam_registration_challenges.delivery_status = 'sent'
+      AND iam_registration_challenges.last_sent_at <= NOW() - INTERVAL '60 seconds')
+   OR (iam_registration_challenges.delivery_status = 'pending'
+      AND iam_registration_challenges.updated_at <= NOW() - INTERVAL '10 minutes')
+RETURNING id, current_outbox_id, email, otp_hash, attempts, delivery_status, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
 `
 
 type UpsertIAMRegistrationChallengeParams struct {
-	Email     string             `json:"email"`
-	OTPHash   string             `json:"otp_hash"`
-	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	CurrentOutboxID uuid.NullUUID `json:"current_outbox_id"`
+	Email           string        `json:"email"`
+	OTPHash         string        `json:"otp_hash"`
 }
 
 func (q *Queries) UpsertIAMRegistrationChallenge(ctx context.Context, arg UpsertIAMRegistrationChallengeParams) (IAMRegistrationChallenge, error) {
-	row := q.db.QueryRow(ctx, upsertIAMRegistrationChallenge, arg.Email, arg.OTPHash, arg.ExpiresAt)
+	row := q.db.QueryRow(ctx, upsertIAMRegistrationChallenge, arg.CurrentOutboxID, arg.Email, arg.OTPHash)
 	var i IAMRegistrationChallenge
 	err := row.Scan(
 		&i.ID,
+		&i.CurrentOutboxID,
 		&i.Email,
 		&i.OTPHash,
 		&i.Attempts,
+		&i.DeliveryStatus,
 		&i.LastSentAt,
 		&i.RegistrationTokenHash,
 		&i.ExpiresAt,
@@ -146,7 +205,7 @@ WHERE id = $1
 `
 
 type VerifyIAMRegistrationChallengeParams struct {
-	ID                    int64              `json:"id"`
+	ID                    uuid.UUID          `json:"id"`
 	RegistrationTokenHash pgtype.Text        `json:"registration_token_hash"`
 	ExpiresAt             pgtype.Timestamptz `json:"expires_at"`
 }

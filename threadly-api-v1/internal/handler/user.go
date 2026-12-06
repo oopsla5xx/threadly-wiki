@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 
 	"threadly-api-v1/internal/domain"
 	"threadly-api-v1/pkg/response"
@@ -13,7 +14,7 @@ import (
 
 // UserService is what UserHandler needs from the service layer; bound in internal/app/wire.go.
 type UserService interface {
-	GetUserByID(ctx context.Context, id int64) (domain.User, error)
+	GetUserByID(ctx context.Context, id uuid.UUID) (domain.User, error)
 }
 
 // errUserNotFound is specific to the user feature, so it lives here rather than in pkg/response.
@@ -30,13 +31,13 @@ func NewUserHandler(userService UserService) *UserHandler {
 }
 
 type getUserRequest struct {
-	ID int64 `uri:"id" binding:"required,min=1"`
+	ID string `uri:"id" binding:"required,uuid"`
 }
 
 type userResponse struct {
-	ID        int64  `json:"id"`
-	Username  string `json:"username"`
-	IsPrivate bool   `json:"is_private"`
+	ID        uuid.UUID `json:"id"`
+	Username  string    `json:"username"`
+	IsPrivate bool      `json:"is_private"`
 }
 
 func (h *UserHandler) GetUserByID(context *gin.Context) {
@@ -46,7 +47,13 @@ func (h *UserHandler) GetUserByID(context *gin.Context) {
 		return
 	}
 
-	user, err := h.userService.GetUserByID(context.Request.Context(), request.ID)
+	id, err := uuid.Parse(request.ID)
+	if err != nil {
+		_ = context.Error(response.InvalidRequest())
+		return
+	}
+
+	user, err := h.userService.GetUserByID(context.Request.Context(), id)
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {
 			_ = context.Error(errUserNotFound)

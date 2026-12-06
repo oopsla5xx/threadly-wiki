@@ -4,24 +4,34 @@ import (
 	"errors"
 
 	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 
 	"threadly-api-v1/pkg/response"
 )
 
-// ErrorHandler renders the last error a handler attached via c.Error.
-// Errors other than *response.AppError become the standard 500 response.
-func ErrorHandler() gin.HandlerFunc {
+func ErrorHandler(appLogger *zap.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Next()
 
-		if len(c.Errors) == 0 || c.Writer.Written() {
+		if len(c.Errors) == 0 {
 			return
 		}
 
 		err := c.Errors.Last().Err
+
 		var appErr *response.AppError
 		if !errors.As(err, &appErr) {
+			appLogger.Error("request failed",
+				zap.String("method", c.Request.Method),
+				zap.String("path", c.Request.URL.Path),
+				zap.Error(err),
+			)
+
 			appErr = response.InternalServerError()
+		}
+
+		if c.Writer.Written() {
+			return
 		}
 
 		c.JSON(appErr.StatusCode, response.Response{

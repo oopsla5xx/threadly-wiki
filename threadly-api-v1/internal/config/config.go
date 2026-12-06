@@ -25,6 +25,7 @@ type Config struct {
 	Log       LogConfig       `mapstructure:"log"`
 	Databases DatabasesConfig `mapstructure:"databases"`
 	Redis     RedisConfig     `mapstructure:"redis"`
+	Auth      AuthConfig      `mapstructure:"auth"`
 }
 
 type AppConfig struct {
@@ -74,6 +75,10 @@ type DatabaseConfig struct {
 	MaxConnIdleTime time.Duration `mapstructure:"max_conn_idle_time"`
 }
 
+type AuthConfig struct {
+	OTPHMACSecret string `mapstructure:"otp_hmac_secret"`
+}
+
 type RedisConfig struct {
 	Addr         string        `mapstructure:"addr"`
 	Password     string        `mapstructure:"password"`
@@ -116,6 +121,10 @@ func (c *Config) Validate() error {
 	}
 
 	errs = append(errs, c.Redis.validate()...)
+
+	if len(c.Auth.OTPHMACSecret) < 32 {
+		errs = append(errs, errors.New("OTP_HMAC_SECRET is required and must be at least 32 characters"))
+	}
 
 	return errors.Join(errs...)
 }

@@ -44,9 +44,14 @@ func initServer(ctx context.Context, applicationConfig *config.Config, appLogger
 	userRepository := repository.NewUserRepository(queries)
 	userService := service.NewUserService(userRepository)
 	userHandler := handler.NewUserHandler(userService)
+	registrationChallengeRepository := repository.NewRegistrationChallengeRepository(pool, queries)
+	authConfig := applicationConfig.Auth
+	registrationChallengeService := service.NewRegistrationChallengeService(registrationChallengeRepository, authConfig)
+	registrationChallengeHandler := handler.NewRegistrationChallengeHandler(registrationChallengeService)
 	handlers := routes.Handlers{
-		Health: healthHandler,
-		User:   userHandler,
+		Health:                healthHandler,
+		User:                  userHandler,
+		RegistrationChallenge: registrationChallengeHandler,
 	}
 	engine, err := routes.NewRouter(httpConfig, appLogger, handlers)
 	if err != nil {
