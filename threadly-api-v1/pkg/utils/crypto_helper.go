@@ -12,16 +12,16 @@ import (
 
 const (
 	otpLength = 6
-	optLimit  = 1000000
+	otpLimit  = 1000000
 )
 
 func GenerateOTP() (string, error) {
-	n, err := rand.Int(rand.Reader, big.NewInt(optLimit))
+	n, err := rand.Int(rand.Reader, big.NewInt(otpLimit))
 	if err != nil {
 		return "", fmt.Errorf("failed to generate OTP: %w", err)
 	}
 
-	return fmt.Sprintf("%06d", n.Int64()), nil
+	return fmt.Sprintf("%0*d", otpLength, n.Int64()), nil
 }
 
 func GenerateRegistrationToken() (string, error) {

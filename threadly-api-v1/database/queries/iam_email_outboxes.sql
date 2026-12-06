@@ -6,7 +6,7 @@ INSERT INTO iam_email_outboxes (
   next_retry_at
 )
 VALUES(
-  'iam.registration.otp',
+  sqlc.arg(topic),
   sqlc.arg(payload),
   'pending',
   NOW()

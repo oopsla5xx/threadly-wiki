@@ -160,7 +160,9 @@ DO UPDATE SET
     updated_at = NOW()
 WHERE iam_registration_challenges.delivery_status = 'failed'
    OR (iam_registration_challenges.delivery_status = 'sent'
-       AND iam_registration_challenges.last_sent_at <= NOW() - INTERVAL '60 seconds')
+      AND iam_registration_challenges.last_sent_at <= NOW() - INTERVAL '60 seconds')
+   OR (iam_registration_challenges.delivery_status = 'pending'
+      AND iam_registration_challenges.updated_at <= NOW() - INTERVAL '10 minutes')
 RETURNING id, current_outbox_id, email, otp_hash, attempts, delivery_status, last_sent_at, registration_token_hash, expires_at, created_at, updated_at, deleted_at
 `
 

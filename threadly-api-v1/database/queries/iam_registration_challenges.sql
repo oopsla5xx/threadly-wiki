@@ -32,7 +32,9 @@ DO UPDATE SET
     updated_at = NOW()
 WHERE iam_registration_challenges.delivery_status = 'failed'
    OR (iam_registration_challenges.delivery_status = 'sent'
-       AND iam_registration_challenges.last_sent_at <= NOW() - INTERVAL '60 seconds')
+      AND iam_registration_challenges.last_sent_at <= NOW() - INTERVAL '60 seconds')
+   OR (iam_registration_challenges.delivery_status = 'pending'
+      AND iam_registration_challenges.updated_at <= NOW() - INTERVAL '10 minutes')
 RETURNING *;
 
 -- name: GetIAMRegistrationChallengeByEmail :one

@@ -65,7 +65,6 @@ type LogFileConfig struct {
 
 type DatabasesConfig struct {
 	Primary     DatabaseConfig            `mapstructure:"primary"`
-	Transaction DatabaseTransactionConfig `mapstructure:"transaction"`
 }
 
 type DatabaseConfig struct {
@@ -74,13 +73,6 @@ type DatabaseConfig struct {
 	MinConns        int32         `mapstructure:"min_conns"`
 	MaxConnLifetime time.Duration `mapstructure:"max_conn_lifetime"`
 	MaxConnIdleTime time.Duration `mapstructure:"max_conn_idle_time"`
-}
-
-type DatabaseTransactionConfig struct {
-	DefaultIsolationLevel  string        `mapstructure:"default_isolation_level"`
-	DefaultAccessMode      string        `mapstructure:"default_access_mode"`
-	DefaultDeferrable      bool          `mapstructure:"default_deferrable"`
-	MaxTransactionDuration time.Duration `mapstructure:"max_transaction_duration"`
 }
 
 type AuthConfig struct {

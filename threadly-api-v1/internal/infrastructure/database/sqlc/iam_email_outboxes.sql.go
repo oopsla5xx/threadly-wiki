@@ -17,16 +17,21 @@ INSERT INTO iam_email_outboxes (
   next_retry_at
 )
 VALUES(
-  'iam.registration.otp',
   $1,
+  $2,
   'pending',
   NOW()
 )
 RETURNING id, topic, payload, status, attempts, max_attempts, next_retry_at, locked_until, provider_msg_id, last_error, sent_at, created_at, updated_at, deleted_at
 `
 
-func (q *Queries) InsertIAMEmailOutbox(ctx context.Context, payload []byte) (IAMEmailOutbox, error) {
-	row := q.db.QueryRow(ctx, insertIAMEmailOutbox, payload)
+type InsertIAMEmailOutboxParams struct {
+	Topic   string `json:"topic"`
+	Payload []byte `json:"payload"`
+}
+
+func (q *Queries) InsertIAMEmailOutbox(ctx context.Context, arg InsertIAMEmailOutboxParams) (IAMEmailOutbox, error) {
+	row := q.db.QueryRow(ctx, insertIAMEmailOutbox, arg.Topic, arg.Payload)
 	var i IAMEmailOutbox
 	err := row.Scan(
 		&i.ID,
