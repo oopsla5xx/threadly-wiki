@@ -12,6 +12,7 @@ import (
 
 	"threadly-api-v1/internal/domain"
 	sqlcdb "threadly-api-v1/internal/infrastructure/database/sqlc"
+	"threadly-api-v1/pkg/utils"
 )
 
 type RegistrationChallengeRepository struct {
@@ -138,9 +139,10 @@ func toDomainRegistrationChallenge(row sqlcdb.IAMRegistrationChallenge) domain.R
 		Email:                 row.Email,
 		OTPHash:               row.OTPHash,
 		Attempts:              row.Attempts,
+		DeliveryStatus:        row.DeliveryStatus,
 		RegistrationTokenHash: registrationTokenHash,
-		LastSentAt:            row.LastSentAt.Time,
-		ExpiresAt:             row.ExpiresAt.Time,
+		LastSentAt:            utils.ToTimePtr(row.LastSentAt),
+		ExpiresAt:             utils.ToTimePtr(row.ExpiresAt),
 		CreatedAt:             row.CreatedAt.Time,
 		UpdatedAt:             row.UpdatedAt.Time,
 	}

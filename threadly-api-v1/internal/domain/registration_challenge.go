@@ -13,9 +13,10 @@ type RegistrationChallenge struct {
 	Email                 string
 	OTPHash               string
 	Attempts              int16
+	DeliveryStatus        string
 	RegistrationTokenHash *string
-	LastSentAt            time.Time
-	ExpiresAt             time.Time
+	LastSentAt            *time.Time
+	ExpiresAt             *time.Time
 	CreatedAt             time.Time
 	UpdatedAt             time.Time
 }
