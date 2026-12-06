@@ -22,7 +22,7 @@ CREATE TABLE iam_email_outboxes (
         CHECK (attempts >= 0 AND attempts <= max_attempts)
 );
 
-CREATE INDEX iam_email_outboxes_pending_poll_idx
+CREATE INDEX iam_email_outboxes_next_retry_at_idx
     ON iam_email_outboxes (next_retry_at ASC)
     WHERE status IN ('pending', 'processing'); 
 

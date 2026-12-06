@@ -11,8 +11,10 @@ import (
 	"threadly-api-v1/pkg/utils"
 )
 
+const registrationOTPEmailTopic = "iam.registration.otp"
+
 type RegistrationChallengeRepository interface {
-	Issue(ctx context.Context, email string, otpHash string, emailPayload []byte) (domain.RegistrationChallenge, error)
+	Issue(ctx context.Context, email string, otpHash string, emailTopic string, emailPayload []byte) (domain.RegistrationChallenge, error)
 }
 
 type RegistrationChallengeService struct {
@@ -48,6 +50,12 @@ func (s *RegistrationChallengeService) RequestOTP(ctx context.Context, email str
 		return fmt.Errorf("marshal otp email payload: %w", err)
 	}
 
-	_, err = s.registrationChallengeRepository.Issue(ctx, email, utils.HashSecret(s.otpHMACSecret, otp), payload)
+	_, err = s.registrationChallengeRepository.Issue(
+		ctx,
+		email,
+		utils.HashSecret(s.otpHMACSecret, otp),
+		registrationOTPEmailTopic,
+		payload,
+	)
 	return err
 }

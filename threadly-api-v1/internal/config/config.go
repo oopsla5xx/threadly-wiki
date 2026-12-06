@@ -64,7 +64,7 @@ type LogFileConfig struct {
 }
 
 type DatabasesConfig struct {
-	Primary     DatabaseConfig            `mapstructure:"primary"`
+	Primary	DatabaseConfig	`mapstructure:"primary"`
 }
 
 type DatabaseConfig struct {

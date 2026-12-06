@@ -33,13 +33,17 @@ func (r *RegistrationChallengeRepository) Issue(
 	ctx context.Context,
 	email string,
 	otpHash string,
+	emailTopic string,
 	emailPayload []byte,
 ) (domain.RegistrationChallenge, error) {
 	var row sqlcdb.IAMRegistrationChallenge
 	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		queries := r.queries.WithTx(tx)
 
-		outbox, err := queries.InsertIAMEmailOutbox(ctx, emailPayload)
+		outbox, err := queries.InsertIAMEmailOutbox(ctx, sqlcdb.InsertIAMEmailOutboxParams{
+			Topic:   emailTopic,
+			Payload: emailPayload,
+		})
 		if err != nil {
 			return err
 		}
