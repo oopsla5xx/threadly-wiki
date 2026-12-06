@@ -9,11 +9,13 @@
     "gonic",
     "gopkg",
     "healthcheck",
+    "HMAC",
     "isready",
     "jackc",
     "joho",
     "mapstructure",
     "natefinch",
+    "OTPHMAC",
     "pgconn",
     "pgtype",
     "pgxpool",
@@ -24,6 +26,7 @@
     "threadly",
     "Timestamptz",
     "uidx",
+    "uuidv",
     "wireinject"
   ]
 }

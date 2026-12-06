@@ -23,6 +23,7 @@ var environmentBindings = map[string]string{
 	"log.outputs":             "LOG_OUTPUTS",
 	"redis.addr":              "REDIS_ADDR",
 	"redis.password":          "REDIS_PASSWORD",
+	"auth.otp_hmac_secret":    "OTP_HMAC_SECRET",
 }
 
 // Load reads configs/config.yaml, merges the environment overlay

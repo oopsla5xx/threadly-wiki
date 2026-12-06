@@ -39,14 +39,27 @@ func initServer(ctx context.Context, applicationConfig *config.Config, appLogger
 		cleanup()
 		return nil, nil, err
 	}
+
+	// Health
 	healthHandler := handler.NewHealthHandler(pool, client, appLogger)
 	queries := sqlcdb.New(pool)
+
+	// User
 	userRepository := repository.NewUserRepository(queries)
 	userService := service.NewUserService(userRepository)
 	userHandler := handler.NewUserHandler(userService)
+
+	// Registration Challenge
+	registrationChallengeRepository := repository.NewRegistrationChallengeRepository(pool, queries)
+	authConfig := applicationConfig.Auth
+	registrationChallengeService := service.NewRegistrationChallengeService(registrationChallengeRepository, authConfig)
+	registrationChallengeHandler := handler.NewRegistrationChallengeHandler(registrationChallengeService)
+
+	// Router
 	handlers := routes.Handlers{
-		Health: healthHandler,
-		User:   userHandler,
+		Health:                healthHandler,
+		User:                  userHandler,
+		RegistrationChallenge: registrationChallengeHandler,
 	}
 	engine, err := routes.NewRouter(httpConfig, appLogger, handlers)
 	if err != nil {

@@ -1,6 +1,6 @@
 -- +goose Up
 CREATE TABLE iam_users (
-    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id            UUID PRIMARY KEY DEFAULT uuidv7(),
     email         TEXT NOT NULL,
     username      TEXT NOT NULL,
     password_hash TEXT NOT NULL,

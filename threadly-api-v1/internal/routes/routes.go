@@ -24,8 +24,9 @@ var ProviderSet = wire.NewSet(
 
 // Handlers holds the HTTP handlers the router mounts; Wire fills every field.
 type Handlers struct {
-	Health *handler.HealthHandler
-	User   *handler.UserHandler
+	Health                *handler.HealthHandler
+	User                  *handler.UserHandler
+	RegistrationChallenge *handler.RegistrationChallengeHandler
 }
 
 func NewRouter(httpConfig config.HTTPConfig, appLogger *zap.Logger, handlers Handlers) (*gin.Engine, error) {
@@ -38,7 +39,7 @@ func NewRouter(httpConfig config.HTTPConfig, appLogger *zap.Logger, handlers Han
 	r.Use(
 		logger.RequestLogger(appLogger),
 		middleware.Recovery(),
-		middleware.ErrorHandler(),
+		middleware.ErrorHandler(appLogger),
 		cors.New(cors.Config{
 			AllowOrigins:     httpConfig.CORS.AllowOrigins,
 			AllowMethods:     []string{"GET", "POST", "PUT", "DELETE"},
@@ -53,7 +54,8 @@ func NewRouter(httpConfig config.HTTPConfig, appLogger *zap.Logger, handlers Han
 
 	apiV1 := r.Group("/api/v1")
 	{
-		apiV1.GET("/user/:id", handlers.User.GetUserByID)
+		apiV1.GET("/users/:id", handlers.User.GetUserByID)
+		apiV1.POST("/registration-challenges", handlers.RegistrationChallenge.CreateRegistrationChallenge)
 	}
 
 	return r, nil

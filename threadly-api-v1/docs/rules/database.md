@@ -41,3 +41,9 @@ Tên struct sqlc sinh từ tên bảng (`iam_users` → `IAMUser`, `iam_registra
 - Tham số dùng `sqlc.arg(name)` khi `$n` nằm trong biểu thức (vd `LOWER(sqlc.arg(email))`), nếu không sqlc sẽ đặt tên field là `Lower`.
 - Điều kiện `AND` thụt 2 space, thẳng hàng dưới `WHERE`.
 
+# Database Rule: Primary key
+
+Mọi bảng dùng `id UUID PRIMARY KEY DEFAULT uuidv7()` (có sẵn từ PostgreSQL 18) — không dùng `BIGINT IDENTITY`.
+
+- Go: `uuid.UUID` / `uuid.NullUUID` (`github.com/google/uuid`), map qua `overrides` trong `sqlc.yaml`.
+- Handler nhận id từ URL dạng `string` với `binding:"required,uuid"` rồi `uuid.Parse` — id sai định dạng trả 400 thay vì lỗi DB 500.

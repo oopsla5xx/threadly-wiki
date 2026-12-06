@@ -27,7 +27,7 @@ func initServer(
 	appLogger *zap.Logger,
 ) (*http.Server, func(), error) {
 	wire.Build(
-		wire.FieldsOf(new(*config.Config), "HTTP", "Databases", "Redis"),
+		wire.FieldsOf(new(*config.Config), "HTTP", "Databases", "Redis", "Auth"),
 		wire.FieldsOf(new(config.DatabasesConfig), "Primary"),
 
 		database.ProviderSet,
@@ -41,6 +41,8 @@ func initServer(
 		// Interfaces are declared next to their consumer; bind each one to its implementation here.
 		wire.Bind(new(service.UserRepository), new(*repository.UserRepository)),
 		wire.Bind(new(handler.UserService), new(*service.UserService)),
+		wire.Bind(new(service.RegistrationChallengeRepository), new(*repository.RegistrationChallengeRepository)),
+		wire.Bind(new(handler.RegistrationChallengeService), new(*service.RegistrationChallengeService)),
 	)
 
 	return nil, nil, nil

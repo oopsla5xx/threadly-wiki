@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 
+	"github.com/google/uuid"
+
 	"threadly-api-v1/internal/domain"
 	sqlcdb "threadly-api-v1/internal/infrastructure/database/sqlc"
 )
@@ -15,7 +17,7 @@ func NewUserRepository(queries *sqlcdb.Queries) *UserRepository {
 	return &UserRepository{queries: queries}
 }
 
-func (r *UserRepository) GetByID(ctx context.Context, id int64) (domain.User, error) {
+func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (domain.User, error) {
 	row, err := r.queries.GetIAMUserByID(ctx, id)
 	if err != nil {
 		return domain.User{}, mapError(err)
