@@ -12,10 +12,7 @@ Web app mới ở mức starter. Hiện chỉ có trang chủ giữ chỗ và ch
 - Đã cấu hình Tailwind CSS 4 và shadcn/ui, có component `Button`
 - Font Inter, token theme cơ bản và `robots.txt`
 - Đã cấu hình Playwright với test cơ bản trong `tests/app.spec.ts`
-- Đã cấu hình Storybook và story ma trận cho Button theo thiết kế Figma
 - Đã cài Zod, Framer Motion và Lucide React
-- Đã hoàn tất tài liệu UX/Figma cho Home feed desktop trong `docs/ux/`
-- Đã dựng prototype Home feed desktop với light/dark mode và dữ liệu mẫu
 
 ## Đang làm
 
