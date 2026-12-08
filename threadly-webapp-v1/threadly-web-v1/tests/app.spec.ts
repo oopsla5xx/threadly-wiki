@@ -5,6 +5,17 @@ test("renders the home page with its metadata", async ({ page }) => {
 
   await expect(page).toHaveTitle("Threadly");
   await expect(page.getByRole("heading", { name: "Threadly" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thêm tùy chọn" })).toBeVisible();
+});
+
+test("opens the topic actions menu", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Thêm tùy chọn" }).click();
+
+  await expect(page.getByRole("menuitem", { name: "Thêm dưới dạng cột" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Tạo bảng feed mới" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Báo cáo chủ đề" })).toBeVisible();
 });
 
 test("uses Inter for the sans and heading font utilities", async ({ page }) => {
