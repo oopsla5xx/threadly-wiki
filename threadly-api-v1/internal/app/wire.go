@@ -13,6 +13,8 @@ import (
 	"threadly-api-v1/internal/handler"
 	"threadly-api-v1/internal/infrastructure/cache"
 	"threadly-api-v1/internal/infrastructure/database"
+	"threadly-api-v1/internal/infrastructure/ratelimit"
+	"threadly-api-v1/internal/middleware"
 	"threadly-api-v1/internal/repository"
 	"threadly-api-v1/internal/routes"
 	"threadly-api-v1/internal/server"
@@ -27,11 +29,12 @@ func initServer(
 	appLogger *zap.Logger,
 ) (*http.Server, func(), error) {
 	wire.Build(
-		wire.FieldsOf(new(*config.Config), "HTTP", "Databases", "Redis", "Auth"),
+		wire.FieldsOf(new(*config.Config), "HTTP", "Databases", "Redis", "Auth", "RateLimit"),
 		wire.FieldsOf(new(config.DatabasesConfig), "Primary"),
 
 		database.ProviderSet,
 		cache.ProviderSet,
+		ratelimit.ProviderSet,
 		repository.ProviderSet,
 		service.ProviderSet,
 		handler.ProviderSet,
@@ -43,6 +46,8 @@ func initServer(
 		wire.Bind(new(handler.UserService), new(*service.UserService)),
 		wire.Bind(new(service.RegistrationChallengeRepository), new(*repository.RegistrationChallengeRepository)),
 		wire.Bind(new(handler.RegistrationChallengeService), new(*service.RegistrationChallengeService)),
+		wire.Bind(new(service.IssuanceRateLimiter), new(*ratelimit.Limiter)),
+		wire.Bind(new(middleware.RateLimiter), new(*ratelimit.Limiter)),
 	)
 
 	return nil, nil, nil

@@ -51,6 +51,12 @@ func (h *RegistrationChallengeHandler) CreateRegistrationChallenge(context *gin.
 			return
 		}
 
+		var rateLimitedErr *domain.RateLimitedError
+		if errors.As(err, &rateLimitedErr) {
+			_ = context.Error(response.RateLimited(rateLimitedErr.RetryAfter))
+			return
+		}
+
 		_ = context.Error(err)
 		return
 	}

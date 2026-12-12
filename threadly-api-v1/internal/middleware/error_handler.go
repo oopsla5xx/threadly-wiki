@@ -34,6 +34,10 @@ func ErrorHandler(appLogger *zap.Logger) gin.HandlerFunc {
 			return
 		}
 
+		for name, value := range appErr.Headers {
+			c.Header(name, value)
+		}
+
 		c.JSON(appErr.StatusCode, response.Response{
 			Success: false,
 			Error: &response.ErrorInfo{
