@@ -5,6 +5,27 @@ import "../src/app/globals.css";
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
+  globalTypes: {
+    theme: {
+      description: "Theme",
+      toolbar: {
+        title: "Theme",
+        icon: "circlehollow",
+        items: [
+          { value: "light", title: "Light" },
+          { value: "dark", title: "Dark" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { theme: "light" },
+  decorators: [
+    (Story, context) => {
+      document.documentElement.classList.toggle("dark", context.globals.theme === "dark")
+      return <Story />
+    },
+  ],
   parameters: {
     controls: {
       matchers: {
