@@ -110,4 +110,4 @@ Thay `INTERVAL '60 seconds'` / `INTERVAL '10 minutes'` trong `UpsertIAMRegistrat
 - Metric Prometheus cho lỗi guard; hiện dựa vào log.
 - `trusted_platform` / CloudFront.
 - `Retry-After` cho cooldown DB.
-- Test tự động cho `Limiter`, fail-open, middleware. Hiện verify thủ công bằng Redis thật.
+- Test tự động cho `Limiter` và fail-open. Hiện verify thủ công bằng Redis thật.
