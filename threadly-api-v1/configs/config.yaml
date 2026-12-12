@@ -8,6 +8,7 @@ http:
   write_timeout: 15s
   idle_timeout: 60s
   shutdown_timeout: 10s
+  trusted_proxies: []
 
 log:
   level: info
@@ -33,3 +34,14 @@ redis:
   dial_timeout: 5s
   read_timeout: 3s
   write_timeout: 3s
+
+rate_limit:
+  guard_timeout: 100ms
+  otp:
+    request:
+      email:
+        limit: 5
+        window: 10m
+      ip:
+        limit: 20
+        window: 1m

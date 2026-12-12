@@ -16,6 +16,8 @@ import (
 	"threadly-api-v1/internal/middleware"
 )
 
+const registrationOTPRequestIPRateKey = "otp:request:ip"
+
 var ProviderSet = wire.NewSet(
 	NewRouter,
 	wire.Struct(new(Handlers), "*"),
@@ -29,10 +31,16 @@ type Handlers struct {
 	RegistrationChallenge *handler.RegistrationChallengeHandler
 }
 
-func NewRouter(httpConfig config.HTTPConfig, appLogger *zap.Logger, handlers Handlers) (*gin.Engine, error) {
+func NewRouter(
+	httpConfig config.HTTPConfig,
+	rateLimitConfig config.RateLimitConfig,
+	rateLimiter middleware.RateLimiter,
+	appLogger *zap.Logger,
+	handlers Handlers,
+) (*gin.Engine, error) {
 	r := gin.New()
 
-	if err := r.SetTrustedProxies(nil); err != nil {
+	if err := r.SetTrustedProxies(httpConfig.TrustedProxies); err != nil {
 		return nil, fmt.Errorf("configure trusted proxies: %w", err)
 	}
 
@@ -55,7 +63,11 @@ func NewRouter(httpConfig config.HTTPConfig, appLogger *zap.Logger, handlers Han
 	apiV1 := r.Group("/api/v1")
 	{
 		apiV1.GET("/users/:id", handlers.User.GetUserByID)
-		apiV1.POST("/registration-challenges", handlers.RegistrationChallenge.CreateRegistrationChallenge)
+		apiV1.POST(
+			"/registration-challenges",
+			middleware.RateLimitByIP(rateLimiter, registrationOTPRequestIPRateKey, rateLimitConfig.OTP.Request.IP),
+			handlers.RegistrationChallenge.CreateRegistrationChallenge,
+		)
 	}
 
 	return r, nil

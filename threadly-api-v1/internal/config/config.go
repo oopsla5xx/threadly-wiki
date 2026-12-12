@@ -26,6 +26,7 @@ type Config struct {
 	Databases DatabasesConfig `mapstructure:"databases"`
 	Redis     RedisConfig     `mapstructure:"redis"`
 	Auth      AuthConfig      `mapstructure:"auth"`
+	RateLimit RateLimitConfig `mapstructure:"rate_limit"`
 }
 
 type AppConfig struct {
@@ -42,6 +43,7 @@ type HTTPConfig struct {
 	IdleTimeout     time.Duration `mapstructure:"idle_timeout"`
 	ShutdownTimeout time.Duration `mapstructure:"shutdown_timeout"`
 	CORS            CORSConfig    `mapstructure:"cors"`
+	TrustedProxies  []string      `mapstructure:"trusted_proxies"`
 }
 
 type CORSConfig struct {
@@ -77,6 +79,26 @@ type DatabaseConfig struct {
 
 type AuthConfig struct {
 	OTPHMACSecret string `mapstructure:"otp_hmac_secret"`
+}
+
+type RateLimitConfig struct {
+	GuardTimeout time.Duration      `mapstructure:"guard_timeout"`
+	KeySecret    string             `mapstructure:"key_secret"`
+	OTP          OTPRateLimitConfig `mapstructure:"otp"`
+}
+
+type OTPRateLimitConfig struct {
+	Request OTPRequestRateLimitConfig `mapstructure:"request"`
+}
+
+type OTPRequestRateLimitConfig struct {
+	Email RateLimitRule `mapstructure:"email"`
+	IP    RateLimitRule `mapstructure:"ip"`
+}
+
+type RateLimitRule struct {
+	Limit  int           `mapstructure:"limit"`
+	Window time.Duration `mapstructure:"window"`
 }
 
 type RedisConfig struct {
@@ -126,7 +148,38 @@ func (c *Config) Validate() error {
 		errs = append(errs, errors.New("OTP_HMAC_SECRET is required and must be at least 32 characters"))
 	}
 
+	errs = append(errs, c.RateLimit.validate()...)
+
+	if c.RateLimit.KeySecret != "" && c.RateLimit.KeySecret == c.Auth.OTPHMACSecret {
+		errs = append(errs, errors.New("RATE_LIMIT_KEY_SECRET must differ from OTP_HMAC_SECRET"))
+	}
+
 	return errors.Join(errs...)
+}
+
+func (r *RateLimitConfig) validate() []error {
+	var errs []error
+
+	if r.GuardTimeout <= 0 {
+		errs = append(errs, errors.New("rate_limit.guard_timeout must be positive"))
+	}
+
+	if len(r.KeySecret) < 32 {
+		errs = append(errs, errors.New("RATE_LIMIT_KEY_SECRET is required and must be at least 32 characters"))
+	}
+
+	errs = append(errs, r.OTP.Request.Email.validate("rate_limit.otp.request.email")...)
+	errs = append(errs, r.OTP.Request.IP.validate("rate_limit.otp.request.ip")...)
+
+	return errs
+}
+
+func (r RateLimitRule) validate(name string) []error {
+	if r.Limit < 1 || r.Window <= 0 {
+		return []error{fmt.Errorf("%s: need limit >= 1 and window > 0, got limit=%d window=%s", name, r.Limit, r.Window)}
+	}
+
+	return nil
 }
 
 func (r *RedisConfig) validate() []error {

@@ -1,6 +1,11 @@
 package response
 
-import "net/http"
+import (
+	"math"
+	"net/http"
+	"strconv"
+	"time"
+)
 
 // AppError represents an application error with an HTTP status code,
 // a machine-readable error code, and a client-facing message.
@@ -8,6 +13,7 @@ type AppError struct {
 	StatusCode int
 	Code       string
 	Message    string
+	Headers    map[string]string
 }
 
 func (applicationError *AppError) Error() string {
@@ -53,4 +59,17 @@ func InvalidRequest() *AppError {
 		ErrCodeInvalidRequest,
 		messages[ErrCodeInvalidRequest],
 	)
+}
+
+func RateLimited(retryAfter time.Duration) *AppError {
+	appErr := NewAppError(
+		http.StatusTooManyRequests,
+		ErrCodeRateLimited,
+		messages[ErrCodeRateLimited],
+	)
+	appErr.Headers = map[string]string{
+		"Retry-After": strconv.Itoa(max(1, int(math.Ceil(retryAfter.Seconds())))),
+	}
+
+	return appErr
 }

@@ -19,6 +19,7 @@
     "pgconn",
     "pgtype",
     "pgxpool",
+    "Pipeliner",
     "psql",
     "sqlc",
     "sqlcdb",

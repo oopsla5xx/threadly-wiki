@@ -16,6 +16,7 @@ func TestLoadMergesBaseOverlayAndEnv(t *testing.T) {
 	t.Setenv("REDIS_PASSWORD", "secret")
 	t.Setenv("CORS_ALLOW_ORIGINS", "https://a.example.com,https://b.example.com")
 	t.Setenv("OTP_HMAC_SECRET", "0123456789abcdef0123456789abcdef")
+	t.Setenv("RATE_LIMIT_KEY_SECRET", "fedcba9876543210fedcba9876543210")
 
 	cfg, err := Load()
 	if err != nil {
@@ -55,6 +56,7 @@ func TestLoadDevelopmentLogConfigAndEnvOverrides(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://u:p@localhost:5432/db")
 	t.Setenv("CORS_ALLOW_ORIGINS", "http://localhost:3000")
 	t.Setenv("OTP_HMAC_SECRET", "0123456789abcdef0123456789abcdef")
+	t.Setenv("RATE_LIMIT_KEY_SECRET", "fedcba9876543210fedcba9876543210")
 	t.Setenv("LOG_OUTPUTS", "stdout,file")
 	t.Setenv("LOG_FILE_PATH", "/tmp/threadly/app.log")
 

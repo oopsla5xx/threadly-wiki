@@ -15,6 +15,7 @@ import (
 	"threadly-api-v1/internal/infrastructure/cache"
 	"threadly-api-v1/internal/infrastructure/database"
 	"threadly-api-v1/internal/infrastructure/database/sqlc"
+	"threadly-api-v1/internal/infrastructure/ratelimit"
 	"threadly-api-v1/internal/repository"
 	"threadly-api-v1/internal/routes"
 	"threadly-api-v1/internal/server"
@@ -27,14 +28,16 @@ import (
 // Regenerate wire_gen.go with `make wire` after changing any ProviderSet.
 func initServer(ctx context.Context, applicationConfig *config.Config, appLogger *zap.Logger) (*http.Server, func(), error) {
 	httpConfig := applicationConfig.HTTP
-	databasesConfig := applicationConfig.Databases
-	databaseConfig := databasesConfig.Primary
-	pool, cleanup, err := database.NewPool(ctx, databaseConfig)
+	rateLimitConfig := applicationConfig.RateLimit
+	redisConfig := applicationConfig.Redis
+	client, cleanup, err := cache.NewRedisClient(ctx, redisConfig)
 	if err != nil {
 		return nil, nil, err
 	}
-	redisConfig := applicationConfig.Redis
-	client, cleanup2, err := cache.NewRedisClient(ctx, redisConfig)
+	limiter := ratelimit.NewLimiter(client, rateLimitConfig, appLogger)
+	databasesConfig := applicationConfig.Databases
+	databaseConfig := databasesConfig.Primary
+	pool, cleanup2, err := database.NewPool(ctx, databaseConfig)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
@@ -46,14 +49,14 @@ func initServer(ctx context.Context, applicationConfig *config.Config, appLogger
 	userHandler := handler.NewUserHandler(userService)
 	registrationChallengeRepository := repository.NewRegistrationChallengeRepository(pool, queries)
 	authConfig := applicationConfig.Auth
-	registrationChallengeService := service.NewRegistrationChallengeService(registrationChallengeRepository, authConfig)
+	registrationChallengeService := service.NewRegistrationChallengeService(registrationChallengeRepository, limiter, authConfig, rateLimitConfig)
 	registrationChallengeHandler := handler.NewRegistrationChallengeHandler(registrationChallengeService)
 	handlers := routes.Handlers{
 		Health:                healthHandler,
 		User:                  userHandler,
 		RegistrationChallenge: registrationChallengeHandler,
 	}
-	engine, err := routes.NewRouter(httpConfig, appLogger, handlers)
+	engine, err := routes.NewRouter(httpConfig, rateLimitConfig, limiter, appLogger, handlers)
 	if err != nil {
 		cleanup2()
 		cleanup()
