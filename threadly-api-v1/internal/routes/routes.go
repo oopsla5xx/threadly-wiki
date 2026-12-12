@@ -52,7 +52,7 @@ func NewRouter(
 			AllowOrigins:     httpConfig.CORS.AllowOrigins,
 			AllowMethods:     []string{"GET", "POST", "PUT", "DELETE"},
 			AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
-			ExposeHeaders:    []string{"Content-Length"},
+			ExposeHeaders:    []string{"Content-Length", "Retry-After"},
 			AllowCredentials: true,
 			MaxAge:           12 * time.Hour,
 		}),

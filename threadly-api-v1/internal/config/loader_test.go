@@ -124,3 +124,33 @@ func TestLoadRequiresOTPHMACSecret(t *testing.T) {
 		t.Fatalf("expected OTP_HMAC_SECRET error, got %v", err)
 	}
 }
+
+func TestLoadRequiresRateLimitKeySecret(t *testing.T) {
+	cases := map[string]struct {
+		secret string
+		want   string
+	}{
+		"missing":   {secret: "", want: "RATE_LIMIT_KEY_SECRET is required"},
+		"too short": {secret: "too-short", want: "RATE_LIMIT_KEY_SECRET is required"},
+		"same as otp secret": {
+			secret: "0123456789abcdef0123456789abcdef",
+			want:   "RATE_LIMIT_KEY_SECRET must differ from OTP_HMAC_SECRET",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Chdir("../..")
+
+			t.Setenv("APP_ENV", EnvironmentDevelopment)
+			t.Setenv("DATABASE_URL", "postgres://u:p@localhost:5432/db")
+			t.Setenv("CORS_ALLOW_ORIGINS", "http://localhost:3000")
+			t.Setenv("OTP_HMAC_SECRET", "0123456789abcdef0123456789abcdef")
+			t.Setenv("RATE_LIMIT_KEY_SECRET", tc.secret)
+
+			if _, err := Load(); err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("expected %q error, got %v", tc.want, err)
+			}
+		})
+	}
+}

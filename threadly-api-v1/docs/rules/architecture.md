@@ -38,7 +38,7 @@ Transaction mở trong repository bằng `pgx.BeginFunc` + `queries.WithTx(tx)`;
 
 ## Lỗi
 
-- Lỗi chung (dùng ở mọi feature) nằm trong `pkg/response`: `InternalServerError()`, `ServiceUnavailable()`, `InvalidRequest()`.
+- Lỗi chung (dùng ở mọi feature) nằm trong `pkg/response`: `InternalServerError()`, `ServiceUnavailable()`, `InvalidRequest()`, `RateLimited(retryAfter)` (header `Retry-After` đi qua `AppError.Headers`, được `middleware.ErrorHandler` ghi ra response).
 - Lỗi riêng của feature khai báo trong file handler của feature đó:
 
   ```go
