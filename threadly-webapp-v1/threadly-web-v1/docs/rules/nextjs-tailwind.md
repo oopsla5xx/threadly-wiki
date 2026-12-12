@@ -1,8 +1,3 @@
----
-description: 'Tiêu chuẩn và hướng dẫn phát triển Next.js + Tailwind'
-applyTo: '**/*.tsx, **/*.ts, **/*.jsx, **/*.js, **/*.css'
----
-
 # Hướng dẫn phát triển Next.js + Tailwind
 
 Hướng dẫn xây dựng ứng dụng Next.js chất lượng cao với Tailwind CSS và TypeScript.
@@ -51,7 +46,7 @@ Tham khảo: [Hướng dẫn nâng cấp Next.js 15](https://nextjs.org/docs/15/
 - Optimistic update khi phù hợp
 
 ### Lấy dữ liệu
-- Server Components truy vấn database trực tiếp
+- Server Components lấy dữ liệu qua typed API client trong `src/lib` (web app không có database riêng)
 - React Suspense cho trạng thái loading
 - Xử lý lỗi và logic retry đúng cách
 - Chiến lược vô hiệu hóa cache

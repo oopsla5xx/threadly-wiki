@@ -1,8 +1,3 @@
----
-description: "Best practice xây dựng ứng dụng Next.js (App Router) với caching hiện đại, công cụ và ranh giới server/client (theo Next.js 16.1.1)."
-applyTo: "threadly-webapp-v1/threadly-web-v1/**/*.tsx, threadly-webapp-v1/threadly-web-v1/**/*.ts, threadly-webapp-v1/threadly-web-v1/**/*.jsx, threadly-webapp-v1/threadly-web-v1/**/*.js, threadly-webapp-v1/threadly-web-v1/**/*.css"
----
-
 # Best practice Next.js dành cho LLM (2026)
 
 _Cập nhật lần cuối: tháng 1/2026 (theo Next.js 16.1.1)_
