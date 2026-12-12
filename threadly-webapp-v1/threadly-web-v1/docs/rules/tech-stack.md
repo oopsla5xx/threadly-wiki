@@ -25,25 +25,6 @@ Phiên bản lấy từ `package.json`. Cập nhật file này khi thay đổi d
 - Zod 4 để validate input bên ngoài và response từ API.
 - Mọi dữ liệu đến từ `threadly-api-v1` (Go, Gin, PostgreSQL, Redis). Web app không có database riêng và hiện chưa kết nối với API.
 
-## Quy ước
-
-- Ưu tiên Server Components; chỉ thêm `"use client"` khi cần tương tác.
-- Giữ route handler và server action mỏng; chia sẻ logic qua các module dùng lại được.
-- Không gọi API trực tiếp từ component; đi qua một client có kiểu dữ liệu trong `src/lib`.
-- Không thêm thư viện UI, state hay styling khác nếu chưa được duyệt.
-
-## Lệnh
-
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-pnpm lint
-pnpm exec tsc --noEmit
-pnpm test:e2e
-pnpm build
-pnpm exec shadcn add <component>
-```
-
 ## Dự án liên quan
 
 - `threadly-app-v1`: app mobile Expo / React Native (Yarn 1).

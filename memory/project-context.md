@@ -1,4 +1,4 @@
-# Mục đích sản phẩm
+# Ngữ cảnh dự án
 
 > Bản nháp suy ra từ repo (tính năng app mobile, schema API) và các tài liệu công khai về mạng xã hội thiên về văn bản như [Threads](https://en.wikipedia.org/wiki/Threads_(social_network)). Các mục đánh dấu **(cần xác nhận)** là giả định mà chủ sản phẩm cần kiểm tra lại.
 
@@ -38,4 +38,4 @@ Hiện API chỉ hỗ trợ phần danh tính: người dùng (`iam_users`, vớ
 ## Tiêu chí thành công
 
 - Người dùng mới có thể đăng ký bằng OTP qua email và đăng nhập trên web. **(cần xác nhận)**
-- Các nhóm tính năng cốt lõi đạt mức tương đương app mobile, theo thứ tự trong [STATUS.md](./STATUS.md).
+- Các nhóm tính năng cốt lõi đạt mức tương đương app mobile, theo thứ tự trong [status.md](./status.md).

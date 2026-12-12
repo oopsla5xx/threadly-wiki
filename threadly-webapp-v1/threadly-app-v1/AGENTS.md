@@ -1,3 +1,11 @@
+# Threadly app — chỉ dẫn cho agent
+
+App mobile Expo / React Native. Nguyên tắc chung, git và vòng đời task: [`AGENTS.md` ở root](../../AGENTS.md). Ngữ cảnh sản phẩm và trạng thái: [`memory/project-context.md`](../../memory/project-context.md), [`memory/status.md`](../../memory/status.md).
+
+- Code ngoài route (component, hook, util) đặt trong `src/components/`, `src/features/`, `src/lib/`, không đặt trong `src/app/`.
+- Tên tab giống web: Home, New thread, Message, Activity, Profile (`src/app/(tabs)/`).
+- Storybook on-device: `yarn storybook`; story đặt cạnh component (`*.stories.tsx`).
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

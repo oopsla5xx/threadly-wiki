@@ -8,78 +8,52 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## Tài liệu dự án
+## Đọc thêm khi cần (L2)
 
-Đọc các file này trước khi bắt đầu bất kỳ tác vụ nào và tuân theo chúng. Nếu chúng mâu thuẫn với file này, hãy hỏi trước khi tiếp tục.
+| File | Đọc khi |
+|---|---|
+| [`docs/rules/tech-stack.md`](docs/rules/tech-stack.md) | Thêm/đổi dependency, cần biết công cụ và phiên bản |
+| [`docs/rules/brand.md`](docs/rules/brand.md) | Viết copy hiển thị, chọn màu, font, icon, motion |
+| [`docs/rules/nextjs.md`](docs/rules/nextjs.md) | Viết route, Server/Client Component, route handler, caching |
+| [`docs/rules/nextjs-tailwind.md`](docs/rules/nextjs-tailwind.md) | Styling, state, lấy dữ liệu, bảo mật phía web |
 
-- [`docs/intent.md`](docs/intent.md): mục đích và mục tiêu sản phẩm
-- [`docs/BRAND.md`](docs/BRAND.md): thương hiệu, giọng văn và nhận diện hình ảnh
-- [`docs/TECH_STACK.md`](docs/TECH_STACK.md): công nghệ được duyệt và quy ước
-- [`docs/STATUS.md`](docs/STATUS.md): tiến độ hiện tại và công việc còn mở; cập nhật khi công việc làm thay đổi trạng thái dự án
+Ngữ cảnh sản phẩm và trạng thái: [`memory/project-context.md`](../../memory/project-context.md), [`memory/status.md`](../../memory/status.md).
 
-## Sản phẩm
+## Cấu trúc
 
-Threadly web là một web application Next.js (App Router). Hiện mới ở mức starter và chưa kết nối với `threadly-api-v1`.
+- `src/app/`: route, layout, style toàn cục, `robots.txt`
+- `src/components/`: component dùng chung; `ui/` chứa primitive shadcn/Base UI
+- `src/lib/`: tiện ích dùng chung, client API có kiểu và schema khi tích hợp
+- `tests/`: test E2E Playwright
 
-## Stack
+Import từ `src/` bằng alias `@/*`.
 
-- Next.js
-- TypeScript
-- Tailwind CSS với shadcn/ui
-- Zod
-- Playwright
+## Lệnh
 
-## Cấu trúc repo
+Node.js 22+, pnpm 11. Chạy trong thư mục này.
 
-- `src/app/`: route, layout, style toàn cục và `robots.txt`
-- `src/components/`: component dùng chung; `ui/` chứa các component shadcn/ui
-- `src/lib/`: tiện ích dùng chung
-- `tests/`: test end-to-end bằng Playwright
-- `docs/`: tài liệu về sản phẩm, thương hiệu, tech stack và trạng thái
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm test:e2e
+pnpm build
+pnpm storybook
+pnpm exec shadcn add <component>
+```
 
-Dùng alias `@/*` khi import từ `src/`.
+Không có script `typecheck` hay unit test; kiểm tra kiểu bằng `pnpm exec tsc --noEmit`. Playwright tự chạy dev server ở `127.0.0.1:3100`. Chạy lint, tsc và test E2E trước khi báo xong.
 
-## Lệnh phát triển
+## Rule luôn áp dụng
 
-- Cài đặt: `pnpm install --frozen-lockfile`
-- Development server: `pnpm dev`
-- Kiểm tra kiểu: `pnpm exec tsc --noEmit`
-- Lint: `pnpm lint`
-- Test end-to-end: `pnpm test:e2e`
-- Build production: `pnpm build`
-- Thêm component shadcn/ui: `pnpm exec shadcn add <component>`
-
-## Kiến trúc
-
-- Giữ route handler và server action mỏng.
-- Validate mọi input bên ngoài bằng Zod.
-- Thực hiện phân quyền ở phía server.
-- Mặc định dùng Server Components; chỉ thêm `"use client"` khi cần.
-- Tái sử dụng component có sẵn trước khi thêm một lớp trừu tượng component mới.
-- Giữ nguyên cấu trúc response API hiện tại trừ khi thay đổi được duyệt.
-
-## Giao diện
-
-- Có đủ các trạng thái loading, empty, success, disabled và error.
-- Giữ khả năng thao tác bằng bàn phím.
-- Theo các mẫu bố cục responsive hiện có.
-- Không đưa vào thư viện component mới.
-
-## Kiểm thử
-
-- Thêm test cho hành vi công khai bị thay đổi.
-- Bao gồm các trường hợp lỗi phân quyền và lỗi validation.
-- Dùng lại fixture và test helper có sẵn.
-- Không làm yếu assertion để test đang fail trở thành pass.
-
-## Hoàn tất
-
-Báo cáo:
-
-- Hành vi người dùng nhìn thấy
-- Các file đã sửa
-- Các lệnh đã chạy
-- Kết quả test
-- Trạng thái tiêu chí nghiệm thu
-- Hạn chế đã biết
-- Rủi ro còn lại
+- Mặc định Server Components; chỉ thêm `"use client"` khi cần tương tác, state phía client hoặc API trình duyệt.
+- Route handler và server action mỏng; logic dùng lại đặt trong `src/lib/`.
+- Không gọi API trực tiếp từ component trình bày; đi qua client có kiểu trong `src/lib/`. Validate input bên ngoài và response API bằng Zod. Phân quyền ở server.
+- Giữ nguyên shape response API trừ khi thay đổi đã được thống nhất với `threadly-api-v1`.
+- Dùng token ngữ nghĩa (`bg-background`, `text-muted-foreground`), không hard-code màu. Không thêm thư viện UI, state hay styling mới khi chưa được duyệt.
+- UI có đủ trạng thái loading, empty, success, disabled, error; giữ thao tác bàn phím và tương phản WCAG AA.
+- Tên điều hướng giống app mobile: Home, New thread, Message, Activity, Profile.
+- Không tạo file demo/example trong source production trừ khi được yêu cầu.
+- Test: thêm test cho hành vi công khai bị đổi, gồm cả lỗi phân quyền và validation; không làm yếu assertion để test pass.
+- Secret web đặt trong `.env.local`; biến `NEXT_PUBLIC_*` bị nhúng lúc build.
